@@ -1,0 +1,23 @@
+name: ServerHelp
+version: '${version}'
+main: dev.serverhelp.ServerHelpPlugin
+api-version: '26.3'
+description: Modo administrador temporal (/admin) y sistema de tickets de ayuda con chat privado (/helpop).
+author: ServerHelp
+
+commands:
+  admin:
+    description: Activa o desactiva el modo administrador (solo lista blanca del config.yml).
+    usage: /admin [reload]
+  helpop:
+    description: Pide ayuda al staff del servidor.
+    usage: /helpop <mensaje>
+    permission: serverhelp.helpop.use
+
+permissions:
+  serverhelp.helpop.use:
+    description: Permite abrir tickets con /helpop.
+    default: true
+  serverhelp.helpop.staff:
+    description: Convierte al jugador en helper (alternativa a la lista del config.yml, util con LuckPerms).
+    default: false
