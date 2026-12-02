@@ -10,6 +10,9 @@ reloaded: "<green>Configuracion y mensajes recargados."
 # ---------------- /reglas ----------------
 rules-link: "<gold>Lee las reglas del servidor aqui: <click:open_url:'<url>'><hover:show_text:'<gray>Click para abrir la web'><aqua><underlined><url></underlined></aqua></hover></click>"
 
+rules-ask: "<newline><gold><bold>Reglas del servidor</bold></gold><newline><yellow>¿Quieres abrir la web de reglas en tu navegador?</yellow><newline><click:open_url:'<url>'><hover:show_text:'<gray>Abre la web en tu navegador'><green><bold>[SÍ, ABRIR]</bold></green></hover></click>  <click:run_command:'/reglas no'><hover:show_text:'<gray>No abrir el enlace'><red><bold>[NO]</bold></red></hover></click><newline><gray>Enlace: <white><url></white></gray><newline>"
+rules-declined: "<gray>De acuerdo, no se abrio el enlace. Usa <white>/reglas</white> cuando quieras verlas."
+
 # ---------------- /admin ----------------
 admin-actionbar: "<red><bold>⚠ ESTÁS EN MODO ADMINISTRADOR ⚠</bold></red>"
 admin-entered: "<red><bold>⚠ Modo administrador ACTIVADO.</bold></red> <gray>Tu inventario, enderchest, XP y estado estan guardados. Usa <white>/admin</white> para salir."
