@@ -5,6 +5,9 @@
 #  Tras editar este archivo usa  /admin reload
 # ============================================================
 
+# Enlace que muestra el comando /reglas
+rules-url: "https://conchalismp.github.io/conchalismp/"
+
 # Jugadores que pueden usar /admin (reciben op temporal con inventario limpio).
 admin-whitelist:
   - "NombreAdmin1"

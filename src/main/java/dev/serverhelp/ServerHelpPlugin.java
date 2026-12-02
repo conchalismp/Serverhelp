@@ -42,6 +42,8 @@ public final class ServerHelpPlugin extends JavaPlugin {
         Objects.requireNonNull(getCommand("helpop")).setExecutor(helpOpCommand);
         Objects.requireNonNull(getCommand("helpop")).setTabCompleter(helpOpCommand);
 
+        Objects.requireNonNull(getCommand("reglas")).setExecutor(new RulesCommand(this));
+
         admin.restartBar();
         helpop.start();
         logs.cleanup(getConfig().getInt("logs.retention-days", 0));
