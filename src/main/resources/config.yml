@@ -7,6 +7,8 @@
 
 # Enlace que muestra el comando /reglas
 rules-url: "https://conchalismp.github.io/conchalismp/"
+# true = /reglas pregunta primero con botones [SI] / [NO]; false = envia el enlace directamente.
+rules-confirmation: true
 
 # Jugadores que pueden usar /admin (reciben op temporal con inventario limpio).
 admin-whitelist:
