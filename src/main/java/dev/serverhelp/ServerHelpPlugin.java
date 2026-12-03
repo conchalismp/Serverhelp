@@ -19,6 +19,8 @@ public final class ServerHelpPlugin extends JavaPlugin {
     private PlayerList helperList = new PlayerList(java.util.List.of());
     private AdminManager admin;
     private HelpOpManager helpop;
+    private DiscordService discord;
+    private AdminListener adminListener;
 
     @Override
     public void onEnable() {
@@ -26,12 +28,13 @@ public final class ServerHelpPlugin extends JavaPlugin {
         messages = new Messages(this);
         messages.load();
         logs = new LogService(this);
+        discord = new DiscordService(this);
         rebuildLists();
 
         admin = new AdminManager(this);
         helpop = new HelpOpManager(this);
 
-        getServer().getPluginManager().registerEvents(new AdminListener(this), this);
+        getServer().getPluginManager().registerEvents(adminListener = new AdminListener(this), this);
         getServer().getPluginManager().registerEvents(new HelpOpListener(this), this);
 
         AdminCommand adminCommand = new AdminCommand(this);
@@ -46,6 +49,7 @@ public final class ServerHelpPlugin extends JavaPlugin {
 
         admin.restartBar();
         helpop.start();
+        discord.start();
         logs.cleanup(getConfig().getInt("logs.retention-days", 0));
 
         // Por si el plugin se cargo con jugadores dentro (/reload) o quedo algo pendiente.
@@ -60,6 +64,7 @@ public final class ServerHelpPlugin extends JavaPlugin {
         // Orden importante: primero restaurar admins y cerrar tickets (escriben logs), al final cerrar los logs.
         if (admin != null) admin.stop();
         if (helpop != null) helpop.stop();
+        if (discord != null) discord.stop();
         if (logs != null) logs.shutdown();
     }
 
@@ -67,6 +72,7 @@ public final class ServerHelpPlugin extends JavaPlugin {
         reloadConfig();
         messages.load();
         rebuildLists();
+        adminListener.reloadSettings();
         admin.restartBar();
         admin.enforceWhitelist();
         logs.cleanup(getConfig().getInt("logs.retention-days", 0));
@@ -88,6 +94,7 @@ public final class ServerHelpPlugin extends JavaPlugin {
 
     public Messages messages() { return messages; }
     public LogService logs() { return logs; }
+    public DiscordService discord() { return discord; }
     public AdminManager admin() { return admin; }
     public HelpOpManager helpop() { return helpop; }
 }

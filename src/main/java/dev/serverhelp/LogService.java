@@ -10,6 +10,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -20,12 +21,17 @@ import java.util.stream.Stream;
 
 /**
  * Escritura de logs en segundo plano (un solo hilo, para mantener el orden y no dar lag).
- *   plugins/ServerHelp/logs/helpop/  -> un archivo por ticket
- *   plugins/ServerHelp/logs/admin/   -> un archivo por dia con los comandos del modo admin
+ *
+ *   logs/helpop/FECHA_ticket-0001_Jugador.log          un archivo por ticket
+ *   logs/admin/NombreAdmin/FECHA/categoria.log          acciones de cada admin en modo admin
+ *   logs/admin/NombreAdmin/FECHA/bloques/*.log          contenedores, bloques sensibles, otros
+ *
+ * Ademas, las acciones de admins se pueden enviar a Discord (ver DiscordService).
  */
 public final class LogService {
 
     private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     private final ServerHelpPlugin plugin;
@@ -50,8 +56,10 @@ public final class LogService {
         }
     }
 
+    // ------------------------------------------------------------------ tickets
+
     public Path newTicketLog(int id, String playerName) {
-        String safe = playerName.replaceAll("[^A-Za-z0-9_]", "_");
+        String safe = sanitizeName(playerName);
         return helpopDir.resolve(String.format("%s_ticket-%04d_%s.log", LocalDate.now().format(DAY), id, safe));
     }
 
@@ -59,9 +67,32 @@ public final class LogService {
         write(file, "[" + LocalDateTime.now().format(TS) + "] [" + tag + "] " + clean(text));
     }
 
-    public void adminLine(String text) {
-        Path file = adminDir.resolve(LocalDate.now().format(DAY) + ".log");
-        write(file, "[" + LocalDateTime.now().format(TS) + "] " + clean(text));
+    // ------------------------------------------------------------------ acciones de admins
+
+    public boolean isEnabled(AdminLogCategory category) {
+        return plugin.getConfig().getBoolean("admin-logs.categories." + category.key, category.defaultEnabled);
+    }
+
+    /** Registra una accion de un admin en su carpeta (y la envia a Discord si esta configurado). */
+    public void admin(String adminName, AdminLogCategory category, String text) {
+        if (!isEnabled(category)) return;
+
+        Path dir = adminDir.resolve(sanitizeName(adminName));
+        if (plugin.getConfig().getBoolean("admin-logs.daily-folder", true)) {
+            dir = dir.resolve(LocalDate.now().format(DAY));
+        }
+        LocalDateTime now = LocalDateTime.now();
+        String clean = clean(text);
+        write(dir.resolve(category.file), "[" + now.format(TS) + "] " + clean);
+
+        plugin.discord().enqueue(category,
+                "[" + now.format(TIME) + "] [" + category.key + "] " + adminName + ": " + clean);
+    }
+
+    // ------------------------------------------------------------------ internos
+
+    private static String sanitizeName(String name) {
+        return name.replaceAll("[^A-Za-z0-9_]", "_");
     }
 
     /** Evita que un jugador falsifique lineas del log con saltos de linea. */
@@ -79,6 +110,7 @@ public final class LogService {
 
     private void doWrite(Path file, String line) {
         try {
+            Files.createDirectories(file.getParent());
             Files.writeString(file, line + System.lineSeparator(), StandardCharsets.UTF_8,
                     StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         } catch (IOException e) {
@@ -86,27 +118,39 @@ public final class LogService {
         }
     }
 
-    /** Borra logs con mas de {@code days} dias. 0 o menos = no borrar nada. */
+    /** Borra logs con mas de {@code days} dias (y las carpetas que queden vacias). 0 = no borrar nada. */
     public void cleanup(int days) {
         if (days <= 0) return;
         Instant cutoff = Instant.now().minus(Duration.ofDays(days));
         executor.execute(() -> {
-            for (Path dir : List.of(helpopDir, adminDir)) {
-                try (Stream<Path> files = Files.list(dir)) {
-                    files.filter(p -> p.getFileName().toString().endsWith(".log")).forEach(p -> {
-                        try {
-                            if (Files.getLastModifiedTime(p).toInstant().isBefore(cutoff)) {
-                                Files.deleteIfExists(p);
-                            }
-                        } catch (IOException ignored) {
-                            // se reintenta en la proxima limpieza
-                        }
-                    });
-                } catch (IOException ignored) {
-                    // carpeta no accesible
-                }
+            for (Path root : List.of(helpopDir, adminDir)) {
+                purge(root, cutoff);
             }
         });
+    }
+
+    private void purge(Path root, Instant cutoff) {
+        try (Stream<Path> walk = Files.walk(root)) {
+            // Orden inverso: primero los archivos y subcarpetas, luego sus carpetas padre.
+            List<Path> paths = walk.sorted(Comparator.reverseOrder()).toList();
+            for (Path p : paths) {
+                if (p.equals(root)) continue;
+                try {
+                    if (Files.isDirectory(p)) {
+                        try (Stream<Path> children = Files.list(p)) {
+                            if (children.findAny().isEmpty()) Files.delete(p);
+                        }
+                    } else if (p.getFileName().toString().endsWith(".log")
+                            && Files.getLastModifiedTime(p).toInstant().isBefore(cutoff)) {
+                        Files.delete(p);
+                    }
+                } catch (IOException ignored) {
+                    // se reintenta en la proxima limpieza
+                }
+            }
+        } catch (IOException ignored) {
+            // carpeta no accesible
+        }
     }
 
     public void shutdown() {
