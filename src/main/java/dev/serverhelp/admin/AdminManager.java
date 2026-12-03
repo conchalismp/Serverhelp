@@ -1,5 +1,6 @@
 package dev.serverhelp.admin;
 
+import dev.serverhelp.AdminLogCategory;
 import dev.serverhelp.ServerHelpPlugin;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -43,6 +44,9 @@ public final class AdminManager {
 
     private final ServerHelpPlugin plugin;
     private final Set<UUID> active = ConcurrentHashMap.newKeySet();
+    /** Jugadores que el propio plugin esta restaurando (sus teleports/gamemode no se registran como acciones). */
+    private final Set<UUID> restoring = ConcurrentHashMap.newKeySet();
+    private final java.util.Map<UUID, Long> since = new ConcurrentHashMap<>();
     private final Path dataDir;
     private BukkitTask barTask;
 
@@ -58,6 +62,10 @@ public final class AdminManager {
 
     public boolean isActive(Player player) {
         return active.contains(player.getUniqueId());
+    }
+
+    public boolean isRestoring(Player player) {
+        return restoring.contains(player.getUniqueId());
     }
 
     private Path file(UUID id) {
@@ -143,7 +151,8 @@ public final class AdminManager {
         p.updateInventory();
         p.updateCommands();
 
-        plugin.logs().adminLine("ENTRA en modo admin: " + p.getName() + " (" + id + ") en " + where);
+        since.put(id, System.currentTimeMillis());
+        plugin.logs().admin(p.getName(), AdminLogCategory.SESIONES, "ENTRO en modo admin (" + id + ") en " + where);
         plugin.getLogger().info(p.getName() + " entro en modo administrador.");
         return true;
     }
@@ -168,8 +177,10 @@ public final class AdminManager {
         }
 
         boolean ok = restore(p, file);
-        plugin.logs().adminLine((ok ? "SALE del modo admin: " : "FALLO al salir del modo admin: ")
-                + p.getName() + " (" + id + ") en " + where);
+        Long start = since.remove(id);
+        String duration = start == null ? "" : ", duracion " + formatDuration(System.currentTimeMillis() - start);
+        plugin.logs().admin(p.getName(), AdminLogCategory.SESIONES,
+                (ok ? "SALIO del modo admin" : "FALLO al salir del modo admin") + " (" + id + ") en " + where + duration);
         if (ok) plugin.getLogger().info(p.getName() + " salio del modo administrador.");
         return ok;
     }
@@ -179,8 +190,8 @@ public final class AdminManager {
         Path file = file(p.getUniqueId());
         if (active.contains(p.getUniqueId()) || !Files.exists(file)) return;
         boolean ok = restore(p, file);
-        plugin.logs().adminLine((ok ? "RESTAURADO tras cierre inesperado: " : "FALLO al restaurar tras cierre inesperado: ")
-                + p.getName() + " (" + p.getUniqueId() + ")");
+        plugin.logs().admin(p.getName(), AdminLogCategory.SESIONES,
+                (ok ? "RESTAURADO tras cierre inesperado" : "FALLO al restaurar tras cierre inesperado") + " (" + p.getUniqueId() + ")");
         p.sendMessage(plugin.messages().get(ok ? "admin-restored-after-crash" : "admin-restore-failed"));
     }
 
@@ -189,6 +200,15 @@ public final class AdminManager {
      * Si algo falla, el archivo NO se borra para poder recuperarlo a mano o reintentar.
      */
     private boolean restore(Player p, Path file) {
+        restoring.add(p.getUniqueId());
+        try {
+            return doRestore(p, file);
+        } finally {
+            restoring.remove(p.getUniqueId());
+        }
+    }
+
+    private boolean doRestore(Player p, Path file) {
         UUID id = p.getUniqueId();
         YamlConfiguration y = new YamlConfiguration();
         try {
@@ -300,10 +320,15 @@ public final class AdminManager {
     }
 
     public void logCommand(Player p, String command) {
-        plugin.logs().adminLine("COMANDO " + p.getName() + ": " + command);
+        plugin.logs().admin(p.getName(), AdminLogCategory.COMANDOS, command);
     }
 
     // ------------------------------------------------------------------ utilidades
+
+    private static String formatDuration(long ms) {
+        long s = ms / 1000;
+        return String.format("%dh %02dm %02ds", s / 3600, (s % 3600) / 60, s % 60);
+    }
 
     private static String describe(Location l) {
         String world = l.getWorld() != null ? l.getWorld().getName() : "?";
