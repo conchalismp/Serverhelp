@@ -32,8 +32,66 @@ admin-mode:
   block-item-pickup: true
   # Impedir abrir/usar cofres y demas contenedores (evita pasar items de admin a cofres).
   block-container-interaction: false
-  # Registrar en logs/admin/ cada comando ejecutado en modo admin.
-  log-commands: true
+
+# ------------------------------------------------------------
+#  Registro de acciones de los admins en modo admin
+#  logs/admin/NombreAdmin/AAAA-MM-DD/<categoria>.log
+# ------------------------------------------------------------
+admin-logs:
+  # true = una carpeta por dia dentro de la carpeta de cada admin.
+  daily-folder: true
+  # Cada categoria es un archivo. true = se registra, false = no.
+  categories:
+    sesiones: true        # entrar/salir del modo admin, duracion, cambios de gamemode
+    comandos: true        # todos los comandos
+    items: true           # items sacados del creativo y comandos /give /item
+    combate: true         # dano a jugadores y muertes que causa
+    teleports: true       # teleports (con coordenadas y jugador cercano)
+    chat: true            # mensajes escritos en modo admin
+    contenedores: true    # abrir, colocar, romper y meter/sacar items de contenedores (con coordenadas)
+    sensibles: true       # bloques sensibles y cubos de lava (con coordenadas)
+    otros-bloques: false  # TODOS los demas bloques colocados/rotos (genera MUCHO texto)
+  # Bloques de la categoria "contenedores". "CHEST" tambien incluye TRAPPED_CHEST,
+  # "SHULKER_BOX" incluye todos los colores, etc.
+  container-blocks:
+    - CHEST
+    - BARREL
+    - SHULKER_BOX
+    - ENDER_CHEST
+    - HOPPER
+    - DISPENSER
+    - DROPPER
+    - FURNACE
+    - SMOKER
+    - BREWING_STAND
+  # Bloques de la categoria "sensibles".
+  sensitive-blocks:
+    - SPAWNER
+    - BEDROCK
+    - COMMAND_BLOCK
+    - STRUCTURE_BLOCK
+    - BARRIER
+    - TNT
+    - END_PORTAL_FRAME
+
+# ------------------------------------------------------------
+#  Copia de los logs de admins en Discord (fuera del servidor)
+#  Crea un webhook en tu canal privado y pega aqui su URL.
+#  NO subas esta URL a GitHub ni la compartas: quien la tenga puede escribir en tu canal.
+# ------------------------------------------------------------
+discord:
+  enabled: false
+  webhook-url: ""
+  username: "ServerHelp Logs"
+  # Categorias que se envian a Discord (usa las mismas claves de arriba).
+  categories:
+    - sesiones
+    - comandos
+    - items
+    - combate
+    - teleports
+    - contenedores
+    - sensibles
 
 helpop:
   # Segundos que debe esperar un jugador entre un ticket y el siguiente.
