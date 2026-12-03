@@ -1,0 +1,66 @@
+# Mensajes en formato MiniMessage: https://docs.advntr.dev/minimessage/format.html
+# Si borras una clave se usa el valor por defecto del plugin.
+
+prefix: "<dark_gray>[<gold>ServerHelp</gold>]</dark_gray> "
+
+players-only: "<red>Este comando solo puede usarlo un jugador."
+no-permission: "<red>No tienes permiso para usar este comando."
+reloaded: "<green>Configuracion y mensajes recargados."
+
+# ---------------- /reglas ----------------
+rules-link: "<gold>Lee las reglas del servidor aqui: <click:open_url:'<url>'><hover:show_text:'<gray>Click para abrir la web'><aqua><underlined><url></underlined></aqua></hover></click>"
+
+rules-ask: "<newline><gold><bold>Reglas del servidor</bold></gold><newline><yellow>¿Quieres abrir la web de reglas en tu navegador?</yellow><newline><click:open_url:'<url>'><hover:show_text:'<gray>Abre la web en tu navegador'><green><bold>[SÍ, ABRIR]</bold></green></hover></click>  <click:run_command:'/reglas no'><hover:show_text:'<gray>No abrir el enlace'><red><bold>[NO]</bold></red></hover></click><newline><gray>Enlace: <white><url></white></gray><newline>"
+rules-declined: "<gray>De acuerdo, no se abrio el enlace. Usa <white>/reglas</white> cuando quieras verlas."
+
+# ---------------- /admin ----------------
+admin-actionbar: "<red><bold>⚠ ESTÁS EN MODO ADMINISTRADOR ⚠</bold></red>"
+admin-entered: "<red><bold>⚠ Modo administrador ACTIVADO.</bold></red> <gray>Tu inventario, enderchest, XP y estado estan guardados. Usa <white>/admin</white> para salir."
+admin-exited: "<green>Modo administrador desactivado. Tus cosas han sido restauradas y ya no tienes op."
+admin-restored-after-crash: "<yellow>Habias quedado en modo administrador (cierre inesperado). Tu estado fue restaurado y se te quito el op."
+admin-force-exited: "<yellow>Ya no estas en la lista de administradores: se desactivo tu modo admin y se restauraron tus cosas."
+admin-restore-failed: "<red>No se pudo restaurar tu estado guardado. Se te quito el op por seguridad. <white>NO uses /admin</white> y avisa al dueño del servidor: tus datos siguen guardados en plugins/ServerHelp/data/admins/."
+admin-pending-restore-failed: "<red>Tienes datos guardados de una sesion anterior y no se pudieron restaurar. Avisa al dueño del servidor."
+admin-enter-failed: "<red>No se pudo guardar tu estado, asi que el modo admin NO se activo (no se ha tocado nada de tu inventario). Revisa la consola."
+admin-drop-blocked: "<red>No puedes tirar objetos en modo administrador."
+
+# ---------------- /helpop (jugador) ----------------
+usage-player: '<yellow>Uso: <white>/helpop \<mensaje></white> <gray>- pide ayuda al staff. <white>/helpop close</white> cierra tu ticket.'
+usage-staff: '<yellow>Uso: <white>/helpop list</white> | <white>/helpop accept [id]</white> | <white>/helpop close [id]</white>'
+staff-cannot-open: "<red>Eres staff: no puedes abrir tickets. Usa <white>/helpop list</white>."
+ticket-exists: "<red>Ya tienes un ticket abierto (<white>#<id></white>). Usa <white>/helpop close</white> para cerrarlo."
+cooldown: "<red>Espera <white><seconds>s</white> antes de abrir otro ticket."
+message-too-short: "<red>Tu mensaje es demasiado corto (minimo <white><min></white> caracteres)."
+message-too-long: "<red>Tu mensaje es demasiado largo (maximo <white><max></white> caracteres)."
+ticket-created: "<green>Ticket <white>#<id></white> enviado. Un miembro del staff (<white><staff></white> conectado/s) te atendera pronto. <gray>Cuando lo acepten, hablaras en privado escribiendo normal."
+ticket-created-no-staff: "<green>Ticket <white>#<id></white> registrado. <yellow>Ahora mismo no hay staff conectado</yellow>; lo veran en cuanto entren."
+no-ticket: "<red>No tienes ningun ticket abierto."
+
+# ---------------- /helpop (staff) ----------------
+staff-new-ticket: "<newline><gold><bold>[HelpOp]</bold></gold> <yellow>Nuevo ticket <white>#<id></white> de <white><player></white> <gray>(<world>)</gray><newline><gray>»</gray> <white><message></white><newline><click:run_command:'/helpop accept <id>'><hover:show_text:'<green>Click para aceptar y abrir el chat privado'><green><bold>[ACEPTAR]</bold></green></hover></click><newline>"
+staff-ticket-taken: "<gray>El ticket <white>#<id></white> fue aceptado por <white><helper></white>."
+staff-ticket-requeued: "<newline><gold><bold>[HelpOp]</bold></gold> <yellow>El ticket <white>#<id></white> de <white><player></white> volvio a la cola (su helper se desconecto). <click:run_command:'/helpop accept <id>'><hover:show_text:'<green>Click para aceptar'><green><bold>[ACEPTAR]</bold></green></hover></click><newline>"
+staff-pending-on-join: "<yellow>Hay <white><count></white> ticket(s) esperando ayuda. Usa <white>/helpop list</white>."
+ticket-not-found: "<red>Ese ticket no existe o ya esta cerrado."
+ticket-already-taken: "<red>El ticket <white>#<id></white> ya fue aceptado por <white><helper></white>."
+already-in-chat: "<red>Ya estas atendiendo un ticket. Cierralo con <white>/helpop close</white> antes de aceptar otro."
+no-active-ticket: "<red>No estas atendiendo ningun ticket. Indica un id: <white>/helpop close [id]</white>."
+invalid-id: "<red>El id del ticket debe ser un numero."
+list-header: "<gold><bold>Tickets abiertos:</bold>"
+list-empty: "<gray>No hay tickets abiertos."
+list-entry-open: "<click:run_command:'/helpop accept <id>'><hover:show_text:'<green>Click para aceptar'><yellow>#<id></yellow> <green>[ESPERANDO]</green> <white><player></white> <gray>(<age>)</gray> <gray>- <message></gray></hover></click>"
+list-entry-active: "<yellow>#<id></yellow> <aqua>[EN CHAT]</aqua> <white><player></white> <gray>con</gray> <white><helper></white> <gray>(<age>)</gray>"
+
+# ---------------- Chat privado ----------------
+chat-started-player: "<newline><green><bold>Chat privado iniciado</bold></green> <gray>con <white><helper></white> (ticket #<id>).</gray><newline><gray>Escribe normal en el chat: solo el/ella te vera. Usa <white>/helpop close</white> para terminar.</gray><newline>"
+chat-started-helper: "<newline><green><bold>Chat privado iniciado</bold></green> <gray>con <white><player></white> (ticket #<id>).</gray><newline><gray>Escribe normal en el chat: solo el/ella te vera. Usa <white>/helpop close</white> para terminar.</gray><newline>"
+chat-format-player: "<gold>[HelpOp #<id>]</gold> <yellow><name></yellow><dark_gray> » </dark_gray><white><message>"
+chat-format-helper: "<gold>[HelpOp #<id>]</gold> <green>[Staff] <name></green><dark_gray> » </dark_gray><white><message>"
+helper-left: "<yellow>Tu ayudante se desconecto. Tu ticket <white>#<id></white> volvio a la cola y otro miembro del staff te atendera."
+
+# ---------------- Cierre de tickets ----------------
+ticket-closed: "<gray>Ticket <white>#<id></white> cerrado: <reason></gray> <gray>El chat vuelve a ser publico."
+reason-closed-by: "cerrado por <by>."
+reason-owner-quit: "el jugador se desconecto."
+reason-timeout: "nadie lo atendio a tiempo."
+reason-shutdown: "el servidor se esta apagando."
